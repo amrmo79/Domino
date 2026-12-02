@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Velvet Dominoes — play dominoes online with a friend by username.">
+<title>Velvet Dominoes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,800&display=swap">
+<style>
+:root{--bg:#07271e;--br:#d9a441;--txt:#f3ead2;--mut:#9fb8ac;--ink:#14110d;box-sizing:border-box;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#06231b}}
+:root[data-theme="dark"]{--bg:#06231b}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg) radial-gradient(ellipse at 50% 25%,#12604b 0,var(--bg) 70%) fixed;color:var(--txt);font:17px/1.4 Fraunces,Georgia,serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 36px;border-bottom:1px solid #d9a44133}
+.logo{font-size:28px;font-weight:800;letter-spacing:.05em;color:var(--br)}.logo i{font-style:normal;color:var(--txt);font-weight:500}
+#me{color:var(--mut)}#me b{color:var(--br)}
+[hidden]{display:none!important}
+.card{background:#0005;border:1px solid #d9a44155;border-radius:18px;padding:24px;box-shadow:0 12px 40px #0008,inset 0 1px #ffffff14}
+h3{margin:0 0 14px;color:var(--br);font-size:20px}
+input{width:100%;background:#0007;border:1px solid #d9a44166;color:var(--txt);border-radius:10px;padding:12px 14px;font:inherit}
+button{cursor:pointer;font:inherit;font-weight:800;border:0;border-radius:10px;padding:10px 18px;background:linear-gradient(#f3cb78,#c58d2c);color:#2a1c05;box-shadow:0 3px 0 #7a5513}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #7a5513}button:disabled{opacity:.4;cursor:default}
+button.g{background:transparent;color:var(--txt);border:1px solid #d9a44199;box-shadow:none;padding:7px 14px}
+.mut{color:var(--mut)}.wrap{display:grid;grid-template-columns:1fr 1fr;gap:28px;max-width:1040px;margin:48px auto;padding:0 24px}
+.wrap .full{grid-column:1/-1}.f{display:flex;gap:10px}
+ul{list-style:none;margin:0;padding:0}li,.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #ffffff12}
+.dot{width:9px;height:9px;border-radius:50%;background:#5eea8d;box-shadow:0 0 8px #5eea8d;margin-right:10px;display:inline-block}
+.pulse{animation:pl 1.6s infinite}@keyframes pl{50%{box-shadow:0 0 0 6px #d9a44133,0 12px 40px #0008}}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);background:#1c1408;border:1px solid var(--br);color:var(--txt);padding:12px 22px;border-radius:30px;opacity:0;transition:.3s;pointer-events:none;z-index:9}#toast.on{opacity:1;transform:translate(-50%,0)}
+/* tiles */
+.tile{--s:42px;display:flex;width:calc(var(--s)*2);height:var(--s);background:linear-gradient(145deg,#fffaf0,#e9dcbc);border-radius:9px;box-shadow:0 3px 0 #b09a68,0 7px 10px #0008;position:relative;flex:none;transition:transform .15s}
+.tile.v{flex-direction:column;width:var(--s);height:calc(var(--s)*2)}
+.tile:after{content:"";position:absolute;background:#0004;left:50%;top:14%;bottom:14%;width:2px;margin-left:-1px}
+.tile.v:after{left:14%;right:14%;top:50%;bottom:auto;width:auto;height:2px;margin:-1px 0 0}
+.hf{width:var(--s);height:var(--s);padding:19%;display:grid;grid:repeat(3,1fr)/repeat(3,1fr)}
+.hf i{border-radius:50%}.hf i.p{background:radial-gradient(circle at 35% 30%,#666,var(--ink) 60%)}
+.back{--s:20px;background:repeating-linear-gradient(45deg,#7d2222 0 4px,#5a1515 4px 8px);box-shadow:0 0 0 2px var(--br) inset,0 3px 6px #0008}.back:after{display:none}
+.hand{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding-top:18px;min-height:150px}
+.hand .tile{--s:52px}.hand .tile.ok{cursor:pointer;box-shadow:0 0 0 3px var(--br),0 3px 0 #b09a68,0 0 18px #d9a441aa}
+.hand .tile.ok:hover,.hand .tile.sel{transform:translateY(-16px)}.hand .tile.no{filter:brightness(.6)}
+/* game */
+.gwrap{display:grid;grid-template-columns:1fr 290px;gap:28px;max-width:1300px;margin:28px auto;padding:0 28px}
+.who{display:flex;align-items:center;gap:12px;color:var(--mut);margin-bottom:8px}.who b{color:var(--txt)}
+.backs{display:flex;gap:6px;flex-wrap:wrap;min-height:44px}
+.lamp{width:14px;height:14px;border-radius:50%;background:#3c4a44}.lamp.on{background:#ffd36b;box-shadow:0 0 16px 5px #ffd36b88;animation:pl 1.6s infinite}
+.table{position:relative;margin:18px 0;min-height:360px;display:flex;align-items:center;justify-content:center;padding:26px;background:radial-gradient(ellipse,#177258,#0b4032);border:14px solid #4a2c14;border-radius:46px;box-shadow:inset 0 0 90px #000b,0 22px 60px #000a,0 0 0 2px var(--br)}
+.board{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;align-items:center}.board .tile{--s:40px}
+.mk{width:50px;height:50px;border-radius:50%;padding:0;background:#0006;color:var(--br);border:2px dashed var(--br);box-shadow:none;animation:pl 1.2s infinite}
+.banner{position:absolute;inset:0;background:#000c;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.banner h2{font-size:52px;margin:0;color:var(--br);text-shadow:0 0 30px #d9a44199}
+.side{display:flex;flex-direction:column;gap:16px}.score{font-size:34px;font-weight:800;text-align:center;color:var(--br)}.score small{display:block;font-size:14px;font-weight:500;color:var(--mut)}
+.yard{display:flex;align-items:center;gap:14px;width:100%;justify-content:center}.log{font-size:14px;color:var(--mut);max-height:170px;overflow:auto}.log div{padding:3px 0}
+</style></head>
+<body>
+<header><div class="logo">◈ Velvet <i>Dominoes</i></div><div id="me"></div></header>
+<main>
+<section id="lobby" class="wrap">
+ <div class="card full" id="seat"><h3>Take a seat</h3><div class="f"><input id="nm" maxlength="16" placeholder="Choose your username (letters, numbers, _)"><button id="sit">Sit down</button></div>
+  <p class="mut" style="margin:12px 0 0">Pick a name, then send this page’s link to your friend. Both of you need to be on the page at the same time.</p></div>
+ <div class="card" id="invc" hidden><h3>Invite a player</h3><div class="f"><input id="to" maxlength="16" placeholder="Their username"><button id="inv">Invite</button></div>
+  <p class="mut" style="margin:14px 0 0">They must already be seated with that username.</p></div>
+ <div class="card" id="boxc" hidden><h3>Invitations</h3><div id="box"></div></div>
+</section>
+<section id="game" hidden></section>
+</main><div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PFX="velvet-dominoes-v1-";
+let peer,me,conn=null,g=null,sel=null,inbox=[],out=null;
+const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,16);
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),3600)}
+const send=(c,m)=>{try{c&&c.open&&c.send(m)}catch(e){}};
+const PIPS=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+const hf=n=>'<div class="hf">'+Array.from({length:9},(_,i)=>"<i"+(PIPS[n].includes(i)?' class="p"':"")+"></i>").join("")+"</div>";
+const tile=(t,o={})=>`<div class="tile ${o.v?"v":""} ${o.c||""}" ${o.a||""}>${hf(+t[0])}${hf(+t[1])}</div>`;
+const sides=t=>{const b=g.board,l=+b[0][0],r=+b[b.length-1][1],x=+t[0],y=+t[1];return{L:x===l||y===l,R:x===r||y===r}};
+const fits=t=>{const f=sides(t);return f.L||f.R};
+const who=()=>g.a===me?"a":"b";
+function deal(n){
+ const a=[];for(let i=0;i<7;i++)for(let j=i;j<7;j++)a.push(""+i+j);
+ for(let i=27;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}
+ const R=t=>(t[0]===t[1]?20:0)+ +t[0]+ +t[1],B=h=>h.reduce((m,t)=>R(t)>R(m)?t:m),A=a.slice(0,7),C=a.slice(7,14),x=B(A),y=B(C),as=R(x)>=R(y),t=as?x:y;
+ const st={ha:A,hb:C,yard:a.slice(14),board:[t],turn:as?"b":"a",pass:0,winner:null,reason:"",status:"playing",log:[`${as?n.a:n.b} opened with ${t[0]}|${t[1]}`]};
+ st[as?"ha":"hb"]=(as?A:C).filter(k=>k!==t);return st}
+function put(u){g={...g,...u};send(conn,{t:"state",g});drawGame()}
+const lg=m=>[...(g.log||[]),m].slice(-8);
+function play(t,side){
+ const s=who(),o=s==="a"?"b":"a",b=[...g.board],x=t[0],y=t[1];
+ if(side==="L")b.unshift(y===b[0][0]?x+y:y+x);else b.push(x===b[b.length-1][1]?x+y:y+x);
+ const h=g["h"+s].filter(k=>k!==t),u={board:b,["h"+s]:h,turn:o,pass:0,log:lg(`${me} played ${x}|${y}`)};
+ if(!h.length)Object.assign(u,{status:"over",winner:s,reason:"domino",["w"+s]:(g["w"+s]||0)+1,log:lg(`${me} went out — domino!`)});
+ put(u)}
+function draw(){const s=who();if(!g.yard.length||g["h"+s].some(fits))return;const y=[...g.yard],t=y.pop();put({yard:y,["h"+s]:[...g["h"+s],t],log:lg(`${me} drew from the boneyard`)})}
+function pass(){
+ const s=who(),o=s==="a"?"b":"a";if(g.yard.length||g["h"+s].some(fits))return;
+ const p=(g.pass||0)+1,u={turn:o,pass:p,log:lg(`${me} passed`)};
+ if(p>=2){const sum=h=>h.reduce((n,t)=>n+ +t[0]+ +t[1],0),A=sum(g.ha),B=sum(g.hb),w=A<B?"a":B<A?"b":"draw";
+  Object.assign(u,{status:"over",winner:w,reason:"blocked",log:lg("The table is blocked")});if(w!=="draw")u["w"+w]=(g["w"+w]||0)+1}
+ put(u)}
+function drawGame(){
+ const s=who(),o=s==="a"?"b":"a",mine=g["h"+s]||[],th=g["h"+o]||[],opp=g[o],over=g.status==="over",my=g.turn===s&&!over,b=g.board;
+ const l=b[0][0],r=b[b.length-1][1],pl=my?mine.filter(fits):[],f=sel&&mine.includes(sel)?sides(sel):{},mk=(d,v)=>`<button class="mk" data-side="${d}">${v}</button>`;
+ const msg=over?"Round over":my?(pl.length?"Your move — pick a glowing tile":g.yard.length?"No match — draw from the boneyard":"Nothing to play — pass"):`Waiting for ${esc(opp)}…`;
+ const canPass=my&&!pl.length&&!g.yard.length,canDraw=my&&!pl.length&&g.yard.length>0,w=g.winner===s,dr=g.winner==="draw";
+ $("#game").innerHTML=`<div class="gwrap"><div>
+ <div><div class="who"><span class="lamp ${!my&&!over?"on":""}"></span><b>${esc(opp)}</b> · ${th.length} tiles</div><div class="backs">${th.map(()=>'<div class="tile v back"></div>').join("")}</div></div>
+ <div class="table"><div class="board">${f.L?mk("L",l):""}${b.map(t=>tile(t,{v:t[0]===t[1]})).join("")}${f.R?mk("R",r):""}</div>
+ ${over?`<div class="banner"><h2>${dr?"A draw":w?"You win!":esc(opp)+" wins"}</h2><p class="mut">${g.reason==="blocked"?"Blocked table — lowest pip count takes it.":"Out of tiles — domino!"}</p><div class="f"><button data-act="again">Deal again</button><button class="g" data-act="leave">Leave table</button></div></div>`:""}</div>
+ <div class="who"><span class="lamp ${my?"on":""}"></span><b>You</b> · ${esc(me)}</div>
+ <div class="hand">${mine.map(t=>tile(t,{v:1,a:`data-t="${t}"`,c:(pl.includes(t)?"ok ":my?"no ":"")+(sel===t?"sel":"")})).join("")}</div></div>
+ <aside class="side"><div class="card"><div class="score">${g[s==="a"?"wa":"wb"]||0} – ${g[o==="a"?"wa":"wb"]||0}<small>You vs ${esc(opp)}</small></div></div>
+ <div class="card"><p style="margin:0 0 12px">${msg}</p><button class="yard" data-act="draw" ${canDraw?"":"disabled"}><span class="tile v back" style="--s:16px"></span>Boneyard · ${g.yard.length}</button>
+ ${canPass?'<button data-act="pass" style="width:100%;margin-top:10px">Pass turn</button>':""}</div>
+ <div class="card"><h3 style="font-size:16px;margin-bottom:8px">Table talk</h3><div class="log">${[...(g.log||[])].reverse().map(x=>`<div>${esc(x)}</div>`).join("")}</div></div>
+ <button class="g" data-act="leave">Leave table</button></aside></div>`}
+function endGame(){g=null;sel=null;if(conn){const c=conn;conn=null;setTimeout(()=>c.close(),300)}show("lobby");drawLobby()}
+$("#game").onclick=e=>{
+ const el=e.target.closest("[data-t],[data-side],[data-act]");if(!el||!g)return;
+ const s=who(),over=g.status==="over",my=g.turn===s&&!over,d=el.dataset;
+ if(d.t){if(!my||!fits(d.t))return;const f=sides(d.t);if(f.L&&f.R){sel=sel===d.t?null:d.t;drawGame()}else{sel=null;play(d.t,f.L?"L":"R")}}
+ else if(d.side&&sel){const t=sel;sel=null;play(t,d.side)}
+ else if(d.act==="draw"&&my)draw();else if(d.act==="pass"&&my)pass();
+ else if(d.act==="again")put({...deal(g)});
+ else if(d.act==="leave"){send(conn,{t:"leave"});endGame()}};
+function drawLobby(){
+ const bx=(inbox.map((i,n)=>`<div class="row"><span><b>${esc(i.from)}</b> challenges you!</span><span class="f"><button data-acc="${n}">Accept</button><button class="g" data-dec="${n}">Decline</button></span></div>`).join("")+(out?`<div class="row"><span>Waiting for <b>${esc(out.to)}</b> to accept…</span><button class="g" data-cancel="1">Cancel</button></div>`:""))||'<p class="mut">No invitations right now.</p>';
+ $("#box").innerHTML=bx;$("#boxc").classList.toggle("pulse",inbox.length>0)}
+function invite(to){
+ to=norm(to);if(!peer||!me)return toast("Take a seat first.");if(!to||to===me)return toast("Type your opponent’s username.");
+ if(g||out)return toast("Finish or cancel your current game/invite first.");
+ const c=peer.connect(PFX+to,{reliable:true});out={to,c};wire(c);c.on("open",()=>send(c,{t:"invite",from:me}));$("#to").value="";drawLobby()}
+$("#lobby").onclick=e=>{
+ const d=(e.target.closest("button")||{}).dataset||{};
+ if(d.acc!==undefined){const it=inbox[+d.acc];if(!it)return;if(g||out)return toast("You’re already in a game or invite.");
+  inbox.filter(x=>x!==it).forEach(x=>{send(x.c,{t:"busy"})});inbox=[];conn=it.c;send(it.c,{t:"accept"});toast("Joining the table…");drawLobby()}
+ else if(d.dec!==undefined){const it=inbox[+d.dec];if(it){send(it.c,{t:"decline"});inbox=inbox.filter(x=>x!==it);setTimeout(()=>it.c.close(),300);drawLobby()}}
+ else if(d.cancel&&out){send(out.c,{t:"cancel"});const c=out.c;out=null;setTimeout(()=>c.close(),300);drawLobby()}};
+$("#inv").onclick=()=>invite($("#to").value);$("#to").addEventListener("keydown",e=>{if(e.key==="Enter")invite(e.target.value)});
+function show(v){$("#lobby").hidden=v!=="lobby";$("#game").hidden=v!=="game"}
+function wire(c){
+ c.on("data",m=>{
+  if(!m||typeof m!=="object")return;
+  if(m.t==="invite"){if(g||out||inbox.some(i=>i.c===c))return send(c,{t:"busy"});inbox.push({from:norm(m.from),c});toast(`${norm(m.from)} invited you to play!`);drawLobby()}
+  else if(m.t==="accept"&&out&&out.c===c){conn=c;const n={a:me,b:out.to};out=null;g={id:1,a:n.a,b:n.b,wa:0,wb:0,...deal(n)};send(c,{t:"state",g});show("game");drawGame()}
+  else if(m.t==="state"&&c===conn&&m.g&&Array.isArray(m.g.board)){g=m.g;show("game");drawGame()}
+  else if((m.t==="decline"||m.t==="busy")&&out&&out.c===c){toast(`${out.to} ${m.t==="busy"?"is busy right now":"declined your invitation"}.`);out=null;setTimeout(()=>c.close(),300);drawLobby()}
+  else if(m.t==="cancel"){inbox=inbox.filter(i=>i.c!==c);drawLobby()}
+  else if(m.t==="leave"&&c===conn){toast("Your opponent left the table.");endGame()}});
+ c.on("close",()=>{inbox=inbox.filter(i=>i.c!==c);
+  if(out&&out.c===c){toast("The invitation didn’t go through.");out=null}
+  if(c===conn&&g){toast("Your opponent disconnected.");endGame()}
+  drawLobby()})}
+function sit(raw){
+ const nm=norm(raw);if(nm.length<2)return toast("Pick a username with at least 2 letters, numbers or _.");
+ if(typeof Peer==="undefined")return toast("Couldn’t load the connection library. Check your internet and reload.");
+ if(peer)peer.destroy();
+ peer=new Peer(PFX+nm);
+ peer.on("open",()=>{me=nm;try{localStorage.setItem("vd-name",nm)}catch(e){}
+  $("#me").innerHTML=`Seated as <b>${esc(nm)}</b>`;$("#seat").hidden=true;$("#invc").hidden=false;$("#boxc").hidden=false;drawLobby()});
+ peer.on("connection",wire);
+ peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}});
+ peer.on("error",e=>{
+  if(e.type==="unavailable-id"){toast(`“${nm}” is already taken right now. Try another name.`);peer.destroy();peer=null}
+  else if(e.type==="peer-unavailable"){if(out){toast(`${out.to} isn’t at the table right now.`);out=null;drawLobby()}}
+  else toast("Connection problem: "+e.type)})}
+$("#sit").onclick=()=>sit($("#nm").value);$("#nm").addEventListener("keydown",e=>{if(e.key==="Enter")sit(e.target.value)});
+try{$("#nm").value=localStorage.getItem("vd-name")||""}catch(e){}
+</script></body></html>
